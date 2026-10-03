@@ -1,0 +1,32 @@
+cff-version: 1.2.0
+message: "If you use engregress in your work, please cite it as below."
+title: "engregress: regression analysis from scratch, in Python"
+type: software
+authors:
+  - family-names: Wang
+    given-names: Yanwei
+    email: wangyanwei@gmail.com
+    orcid: "https://orcid.org/0000-0002-8488-9833"
+    website: "https://github.com/ktwyw"
+version: 0.1.0
+date-released: "2026-10-03"
+license: MIT
+repository-code: "https://github.com/ktwyw/engregress"
+keywords:
+  - regression
+  - linear models
+  - diagnostics
+  - generalized linear models
+  - mixed models
+  - robust regression
+  - lasso
+  - splines
+  - partial least squares
+  - engineering education
+abstract: >-
+  A from-scratch, validated NumPy implementation of regression analysis: the linear model with its
+  inference and diagnostics, heteroscedasticity- and autocorrelation-robust methods, transformations and
+  splines, model selection and cross-validation, ridge, lasso and elastic net, robust and quantile
+  regression, the bootstrap, generalised linear models, nonlinear least squares, mixed models,
+  nonparametric regression and chemometrics (PCR/PLS), with course data and a 20-notebook course with
+  worked solutions.
