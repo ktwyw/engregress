@@ -30,15 +30,16 @@ def residuals(r: dict) -> dict:
     e, h, s, n, p = r.get("resid_weighted", r["resid"]), r["hat"], r["sigma"], r["n"], r["n_params"]
     with np.errstate(divide="ignore", invalid="ignore"):  # a point with h = 1 has undefined studentised residuals
         std = e / (s * np.sqrt(1 - h))
-        s_i2 = ((n - p) * s**2 - e**2 / (1 - h)) / (n - p - 1)
-        ext = e / (np.sqrt(s_i2) * np.sqrt(1 - h))
+        s_i2 = np.where(1 - h > 0, np.maximum(((n - p) * s**2 - e**2 / (1 - h)) / (n - p - 1), 0.0), np.nan)
+        sigma_i = np.sqrt(s_i2)
+        ext = e / (sigma_i * np.sqrt(1 - h))
     return {
         "raw": e,
         "standardized": std,
         "studentized": std,
         "studentized_external": ext,
         "press": e / (1 - h),
-        "sigma_i": np.sqrt(s_i2),
+        "sigma_i": sigma_i,
     }
 
 
