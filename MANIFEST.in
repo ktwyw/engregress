@@ -1,0 +1,9 @@
+include LICENSE
+include DATA_LICENSE.md
+include README.md
+include CITATION.cff
+include CHANGELOG.md
+include CONTRIBUTING.md
+recursive-include src/engregress/data *.csv
+prune _build
+prune .myst

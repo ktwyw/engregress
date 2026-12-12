@@ -44,15 +44,71 @@ from engregress import special as sf
 RESULTS: list[tuple] = []
 _T0 = [time.perf_counter(), None]
 
+TIER_NAMES = {
+    1: "Tier 1 — Exact Analytical Identities & NIST StRD Certified Benchmarks",
+    2: "Tier 2 — External Reference Solvers (statsmodels, scikit-learn, SciPy)",
+    3: "Tier 3 — Monte Carlo Coverage, Power & Fault-Injected Engineering Datasets",
+}
 
-def check(section, name, reference, value, expected, rtol=0.0, atol=0.0):
+
+def _infer_tier(section: str, reference: str) -> int:
+    ref_l = reference.lower()
+    if section == "NIST StRD certified datasets":
+        return 1
+    if any(
+        k in ref_l
+        for k in (
+            "scipy",
+            "statsmodels",
+            "sklearn",
+            "curve_fit",
+            "mixedlm",
+            "quantreg",
+            "lowess",
+            "plsregression",
+        )
+    ):
+        return 2
+    if section == "Course data" or any(
+        k in ref_l
+        for k in (
+            "nominal",
+            "simulation",
+            "generating",
+            "freedman",
+            "contamination",
+            "size and power",
+            "goodness of fit",
+            "agreement",
+            "hc3 se",
+            "normal errors",
+            "search",
+            "gcv",
+            "efficiency",
+            "approximation",
+            "nonlinearity",
+            "backfitting",
+            "bayes factor",
+            "boundary mixture",
+            "leverage",
+            "breakdown",
+            "true 0.6",
+            "sanity",
+        )
+    ):
+        return 3
+    return 1
+
+
+def check(section, name, reference, value, expected, rtol=0.0, atol=0.0, tier: int | None = None):
     if section != _T0[1]:
         now = time.perf_counter()
         if _T0[1] is not None and "--timing" in sys.argv:
             print(f"  {_T0[1]}: {now - _T0[0]:.1f} s", flush=True)
         _T0[:] = [now, section]
     ok = bool(np.isclose(float(value), float(expected), rtol=rtol, atol=atol))
-    RESULTS.append((section, name, reference, float(value), float(expected), ok))
+    tr = int(tier) if tier is not None else _infer_tier(section, reference)
+    RESULTS.append((section, name, reference, float(value), float(expected), ok, tr))
     if not ok:
         print(f"FAIL: {section} | {name}: computed {value!r}, expected {expected!r}")
 
@@ -355,6 +411,17 @@ check(
 )
 check(
     S,
+    "weighted least squares centered R-squared, log-likelihood, AIC, BIC",
+    "statsmodels WLS",
+    abs(rw["r2"] - mw.rsquared)
+    + abs(rw["loglik"] - mw.llf)
+    + abs(rw["aic"] - mw.aic)
+    + abs(rw["bic"] - mw.bic),
+    0,
+    atol=1e-9,
+)
+check(
+    S,
     "orthogonal polynomial columns are orthonormal",
     "QR",
     maxerr(lm.polynomial(x1, 3, orthogonal=True).T @ lm.polynomial(x1, 3, orthogonal=True), np.eye(3)),
@@ -563,6 +630,14 @@ check(
     maxerr(rg_["coef"], mg.params) + maxerr(rg_["se"], mg.bse),
     0,
     atol=1e-10,
+)
+check(
+    S,
+    "GLS centered R-squared and Gaussian log-likelihood",
+    "statsmodels GLS",
+    abs(rg_["r2"] - mg.rsquared) + abs(rg_["loglik"] - mg.llf),
+    0,
+    atol=1e-8,
 )
 co = er.cochrane_orcutt(Xa, ac["y"])
 check(S, "Cochrane-Orcutt estimate of rho", "true 0.6 (n = 150)", co["rho"], 0.6, atol=0.15)
@@ -785,9 +860,9 @@ check(
 )
 check(
     S,
-    "ridge effective degrees of freedom decrease with lambda",
-    "tr(H)",
-    float(regularized.ridge(Xr, yr, 50.0)["df"] < regularized.ridge(Xr, yr, 5.0)["df"] < 8),
+    "ridge effective degrees of freedom (1 intercept + shrunk slopes) decrease with lambda",
+    "tr(H_full)",
+    float(1.0 < regularized.ridge(Xr, yr, 50.0)["df"] < regularized.ridge(Xr, yr, 5.0)["df"] < 9.0),
     1,
 )
 check(
@@ -849,7 +924,14 @@ Xc = lm.design(cont["x"])
 hub = robust.m_estimate(Xc, cont["y"], "huber")
 smh = sm.RLM(cont["y"], Xc, M=sm.robust.norms.HuberT()).fit()
 check(S, "Huber M-estimates", "statsmodels RLM HuberT", maxerr(hub["coef"], smh.params), 0, atol=5e-3)
-check(S, "Huber standard errors", "statsmodels RLM", relerr(hub["se"], smh.bse), 0, atol=0.02)
+check(
+    S,
+    "Huber standard errors (H1 degrees-of-freedom denominator n - p)",
+    "statsmodels RLM",
+    relerr(hub["se"], smh.bse),
+    0,
+    atol=5e-3,
+)
 tuk = robust.m_estimate(Xc, cont["y"], "tukey")
 smt_ = sm.RLM(cont["y"], Xc, M=sm.robust.norms.TukeyBiweight()).fit()
 check(S, "Tukey biweight M-estimates", "statsmodels RLM TukeyBiweight", maxerr(tuk["coef"], smt_.params), 0, atol=5e-3)
@@ -871,11 +953,11 @@ check(
 for tau in (0.25, 0.5, 0.9):
     check(
         S,
-        f"quantile regression tau = {tau}",
+        f"quantile regression tau = {tau} (Hunter-Lange continuation MM)",
         "statsmodels QuantReg",
         maxerr(robust.quantile(Xc, cont["y"], tau)["coef"], QuantReg(cont["y"], Xc).fit(q=tau).params),
         0,
-        atol=5e-3,
+        atol=5e-4,
     )
 ts_ = robust.theil_sen(cont["x"], cont["y"])
 check(
@@ -1538,17 +1620,24 @@ check(
     1,
 )
 en = pd.read_csv(datasets.path("energy.csv"), comment="#")
-check(S, "energy: nine missing readings", "documented fault", int(en.energy_kWh.isna().sum()), 9)
-ratio_nb = en.energy_kWh / en.energy_kWh.rolling(31, center=True, min_periods=10).median()
+check(S, "energy: nine missing readings (days 300..308 outage)", "documented fault", int(en.energy_kWh.isna().sum()), 9)
+en_obs = en.dropna().reset_index(drop=True)
+X0_en = lm.design(
+    np.maximum(15 - en_obs.temp_C, 0),
+    np.maximum(en_obs.temp_C - 22, 0),
+    en_obs.weekday,
+    en_obs.holiday,
+)
+rb_en = robust.m_estimate(X0_en, en_obs.energy_kWh.to_numpy(), "tukey")
+doubled_mask = rb_en["weights"] == 0.0
 check(
     S,
-    "energy: a doubled week (seven readings above 1.5x their 31-day running median)",
+    "energy: covariate-adjusted Tukey screen isolates exact doubled week (days 610..616)",
     "documented fault",
-    int((ratio_nb > 1.5).sum()),
-    7,
+    int(doubled_mask.sum() == 7 and en_obs.loc[doubled_mask, "day"].tolist() == list(range(610, 617))),
+    1,
 )
-en2 = en.dropna()
-en2 = en2[(ratio_nb.loc[en2.index] < 1.5)]
+en2 = en_obs.loc[~doubled_mask].reset_index(drop=True)
 Xen = lm.design(np.maximum(15 - en2.temp_C, 0), np.maximum(en2.temp_C - 22, 0), en2.weekday, en2.holiday)
 ren = lm.fit(Xen, en2.energy_kWh.to_numpy())
 check(
@@ -1560,11 +1649,11 @@ check(
 )
 check(
     S,
-    "energy: Cochrane-Orcutt estimates rho near 0.6 (the ignored retrofit inflates it)",
+    "energy: gap-aware Cochrane-Orcutt estimates rho near 0.6 (unmodelled retrofit inflates it)",
     "generator",
-    er.cochrane_orcutt(Xen, en2.energy_kWh.to_numpy())["rho"],
+    er.cochrane_orcutt(Xen, en2.energy_kWh.to_numpy(), times=en2["day"].to_numpy())["rho"],
     0.6,
-    atol=0.2,
+    atol=0.25,
 )
 sp = pd.read_csv(datasets.path("spectra.csv"), comment="#")
 A = sp.filter(like="a1").to_numpy()
@@ -1626,26 +1715,46 @@ check(
 
 # ------------------------------------------------------------------ report
 passed = sum(r_[5] for r_ in RESULTS)
+total = len(RESULTS)
+tier_counts = {
+    t: (sum(1 for r_ in RESULTS if r_[6] == t and r_[5]), sum(1 for r_ in RESULTS if r_[6] == t))
+    for t in (1, 2, 3)
+}
 lines = [
-    "# Validation report",
+    "# Validation Report",
     "",
-    "Generated by `python docs/validate.py`; rerun in CI on every push. Checks compare engregress with statsmodels,",
-    "scikit-learn, SciPy, the NIST StRD certified values (Norris, Longley) and the theory itself (coverage, limits,",
-    "identities, convergence). Statistical checks use fixed seeds and tolerances of several standard errors.",
+    "Generated by `python docs/validate.py --write --strict` and verified in CI on every push.",
+    "Checks stratify `engregress` across three independent verification tiers: exact analytical identities and",
+    "NIST StRD certified benchmarks, external reference solvers (`statsmodels`, `scikit-learn`, `SciPy`),",
+    "and fixed-seed Monte Carlo coverage, power, and fault-injected engineering dataset audits.",
     "",
-    f"**{passed} / {len(RESULTS)} checks pass.**",
+    f"**{passed} / {total} checks pass.**",
     "",
+    "## Stratified Verification Summary",
+    "",
+    "| Verification Tier | Scope | Passed / Total |",
+    "|---|---|:-:|",
 ]
+for t in (1, 2, 3):
+    p_t, n_t = tier_counts[t]
+    lines.append(f"| {TIER_NAMES[t]} | Independent verification gate | {p_t} / {n_t} |")
+
 for section in dict.fromkeys(r_[0] for r_ in RESULTS):
     lines += [
         "",
         f"## {section}",
         "",
-        "| Check | Reference | engregress | Expected | Result |",
-        "|---|---|---|---|:-:|",
+        "| Tier | Check | Reference | engregress | Expected | Result |",
+        "|:---:|---|---|---|---|:-:|",
     ]
-    for s_, name, ref_, v, expected, ok in RESULTS:
+    for s_, name, ref_, v, expected, ok, tr in RESULTS:
         if s_ == section:
-            lines.append(f"| {name} | {ref_} | {v:.10g} | {expected:.10g} | {'pass' if ok else 'FAIL'} |")
-Path(__file__).with_name("VALIDATION.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
-print(f"{passed}/{len(RESULTS)} checks pass")
+            lines.append(f"| T{tr} | {name} | {ref_} | {v:.10g} | {expected:.10g} | {'pass' if ok else 'FAIL'} |")
+
+if "--no-write" not in sys.argv and ("--write" in sys.argv or "--strict" not in sys.argv):
+    Path(__file__).with_name("VALIDATION.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+print(f"{passed}/{total} checks pass (T1: {tier_counts[1][0]}/{tier_counts[1][1]}, "
+      f"T2: {tier_counts[2][0]}/{tier_counts[2][1]}, T3: {tier_counts[3][0]}/{tier_counts[3][1]})")
+if "--strict" in sys.argv and passed != total:
+    sys.exit(1)

@@ -1,0 +1,97 @@
+# Jupyter Book 2 (mystmd) configuration
+version: 1
+project:
+  title: "Regression Analysis from Scratch in Python"
+  description: "QR linear models, influence diagnostics and specification tests, heteroscedasticity- and autocorrelation-robust inference, WLS/GLS, Box-Cox and spline bases, model selection and cross-validation, ridge/lasso/elastic net, Huber/Tukey and quantile regression, bootstrap and permutation inference, binomial/count/gamma GLMs, nonlinear least squares with profile likelihood, REML mixed models, nonparametric smoothing, and PCR/PLS/Bayesian regression — learned by computing in 40 executed Jupyter notebooks backed by a pure-NumPy library."
+  authors:
+    - name: Yanwei Wang
+      email: wangyanwei@gmail.com
+      orcid: 0000-0002-8488-9833
+      url: https://research.nu.edu.kz/en/persons/yanwei-wang/
+      affiliations:
+        - School of Engineering, Nazarbayev University, Astana, Kazakhstan
+  license:
+    content: CC-BY-4.0
+    code: MIT
+  github: https://github.com/ktwyw/engregress
+  keywords:
+    - regression analysis
+    - linear models
+    - diagnostics
+    - weighted least squares
+    - lasso and elastic net
+    - robust and quantile regression
+    - generalized linear models
+    - mixed-effects models
+    - nonlinear least squares
+    - learning by computing
+  exclude:
+    - README.md
+    - CHANGELOG.md
+    - CONTRIBUTING.md
+    - DATA_LICENSE.md
+    - notebooks/README.md
+    - solutions/README.md
+    - _build/**
+  toc:
+    - file: docs/intro.md
+    - title: "Part I — Linear Models, Inference & Diagnostics"
+      children:
+        - file: notebooks/00_least_squares_from_first_principles.ipynb
+        - file: notebooks/01_simple_regression_and_inference.ipynb
+        - file: notebooks/02_multiple_regression.ipynb
+        - file: notebooks/03_anova_and_hypothesis_tests.ipynb
+        - file: notebooks/04_diagnostics_residuals_leverage_influence.ipynb
+    - title: "Part II — Non-Spherical Errors, Bases & Model Selection"
+      children:
+        - file: notebooks/05_heteroscedasticity_wls_and_robust_errors.ipynb
+        - file: notebooks/06_correlated_errors_and_time_series_regression.ipynb
+        - file: notebooks/07_multicollinearity.ipynb
+        - file: notebooks/08_transformations_polynomials_and_splines.ipynb
+        - file: notebooks/09_model_selection_and_cross_validation.ipynb
+    - title: "Part III — Regularisation, Robustness, Resampling & GLMs"
+      children:
+        - file: notebooks/10_ridge_lasso_and_elastic_net.ipynb
+        - file: notebooks/11_robust_and_quantile_regression.ipynb
+        - file: notebooks/12_bootstrap_and_resampling_inference.ipynb
+        - file: notebooks/13_logistic_regression.ipynb
+        - file: notebooks/14_count_regression_poisson_and_negative_binomial.ipynb
+    - title: "Part IV — Nonlinear, Hierarchical, Nonparametric & Multivariate Models"
+      children:
+        - file: notebooks/15_nonlinear_regression.ipynb
+        - file: notebooks/16_mixed_models.ipynb
+        - file: notebooks/17_nonparametric_regression.ipynb
+        - file: notebooks/18_chemometrics_pcr_and_pls.ipynb
+        - file: notebooks/19_project_concrete_strength.ipynb
+    - title: "Worked Solutions"
+      children:
+        - file: solutions/00_solutions.ipynb
+        - file: solutions/01_solutions.ipynb
+        - file: solutions/02_solutions.ipynb
+        - file: solutions/03_solutions.ipynb
+        - file: solutions/04_solutions.ipynb
+        - file: solutions/05_solutions.ipynb
+        - file: solutions/06_solutions.ipynb
+        - file: solutions/07_solutions.ipynb
+        - file: solutions/08_solutions.ipynb
+        - file: solutions/09_solutions.ipynb
+        - file: solutions/10_solutions.ipynb
+        - file: solutions/11_solutions.ipynb
+        - file: solutions/12_solutions.ipynb
+        - file: solutions/13_solutions.ipynb
+        - file: solutions/14_solutions.ipynb
+        - file: solutions/15_solutions.ipynb
+        - file: solutions/16_solutions.ipynb
+        - file: solutions/17_solutions.ipynb
+        - file: solutions/18_solutions.ipynb
+        - file: solutions/19_solutions.ipynb
+    - title: "Reference & Verification"
+      children:
+        - file: docs/notation.md
+        - file: docs/THEORY.md
+        - file: docs/VALIDATION.md
+        - file: docs/references.md
+site:
+  template: book-theme
+  options:
+    logo_text: "Regression Analysis in Python"

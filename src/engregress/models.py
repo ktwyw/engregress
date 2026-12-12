@@ -6,7 +6,7 @@ data. Generators for teaching: heteroscedastic, autocorrelated, collinear, outli
 nonlinear scenarios with known truth.
 
 >>> from engregress import models
->>> models.anscombe()["x1"][:3]
+>>> models.anscombe()["x1"][:3].tolist()
 [10.0, 8.0, 13.0]
 """
 
@@ -28,7 +28,7 @@ _A = {
 
 
 def anscombe() -> dict:
-    return {k: [float(v) for v in vals] for k, vals in _A.items()}
+    return {k: np.array(vals, float) for k, vals in _A.items()}
 
 
 # NIST StRD Norris: calibration of ozone monitors, 36 observations, lower difficulty. Certified values below.
@@ -113,8 +113,8 @@ _NORRIS_X = [
 def norris() -> dict:
     """NIST Norris data with certified values (intercept, slope, their standard deviations, residual SD, R2)."""
     return {
-        "x": np.array(_NORRIS_X),
-        "y": np.array(_NORRIS_Y),
+        "x": np.array(_NORRIS_X, float),
+        "y": np.array(_NORRIS_Y, float),
         "certified": {
             "coef": np.array([-0.262323073774029, 1.00211681802045]),
             "se": np.array([0.232818234301152, 0.429796848199937e-3]),
@@ -212,10 +212,12 @@ def hald() -> dict:
 # --------------------------------------------------------------------------------------------- generators
 
 
-def heteroscedastic(n: int, rng, beta=(1.0, 2.0), sd_fn=lambda x: 0.5 + 1.5 * np.abs(x)) -> dict:
-    x = rng.uniform(-2, 2, n)
+def heteroscedastic(
+    n: int, rng, beta=(1.0, 2.0), sd_fn=lambda x: 0.5 + 1.5 * np.abs(x), domain=(-2.0, 2.0)
+) -> dict:
+    x = rng.uniform(domain[0], domain[1], n)
     y = beta[0] + beta[1] * x + sd_fn(x) * rng.standard_normal(n)
-    return {"x": x, "y": y, "beta": np.array(beta)}
+    return {"x": x, "y": y, "beta": np.array(beta, float)}
 
 
 def autocorrelated(n: int, rng, beta=(1.0, 0.5), rho: float = 0.7, sd: float = 1.0) -> dict:
@@ -225,14 +227,14 @@ def autocorrelated(n: int, rng, beta=(1.0, 0.5), rho: float = 0.7, sd: float = 1
     e[0] = z[0] / np.sqrt(1 - rho**2)
     for t in range(1, n):
         e[t] = rho * e[t - 1] + z[t]
-    return {"x": x, "y": beta[0] + beta[1] * x + e, "beta": np.array(beta), "rho": rho}
+    return {"x": x, "y": beta[0] + beta[1] * x + e, "beta": np.array(beta, float), "rho": rho}
 
 
 def collinear(n: int, rng, corr: float = 0.95, beta=(1.0, 2.0, -1.0), sd: float = 1.0) -> dict:
     x1 = rng.standard_normal(n)
     x2 = corr * x1 + np.sqrt(1 - corr**2) * rng.standard_normal(n)
     y = beta[0] + beta[1] * x1 + beta[2] * x2 + sd * rng.standard_normal(n)
-    return {"X": np.column_stack([x1, x2]), "y": y, "beta": np.array(beta)}
+    return {"X": np.column_stack([x1, x2]), "y": y, "beta": np.array(beta, float)}
 
 
 def contaminated(
@@ -246,7 +248,7 @@ def contaminated(
         y[idx] = beta[0] + beta[1] * 25.0 - shift
     else:
         y[idx] += shift
-    return {"x": x, "y": y, "beta": np.array(beta), "outliers": idx}
+    return {"x": x, "y": y, "beta": np.array(beta, float), "outliers": idx}
 
 
 def nonlinear_truth(n: int, rng, sd: float = 0.3) -> dict:

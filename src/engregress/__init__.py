@@ -1,13 +1,13 @@
-"""engregress: regression analysis from scratch.
+"""engregress: regression analysis from scratch in pure NumPy.
 
-special        normal, t, F, chi-square, gamma and beta distribution functions
-linear         the linear model: design matrices, QR least squares, inference, prediction bands, ANOVA, tests
+special        normal, t, F, chi-square, noncentral t/F, studentized range, gamma, beta, Poisson, KS functions
+linear         the linear model: design matrices, QR least squares, WLS, inference, prediction bands, ANOVA, tests
 diagnostics    residuals, leverage, influence, VIF, condition number, added-variable, BP/White/DW/BG/JB/RESET
 errors         HC0-HC3 and Newey-West covariances, WLS/GLS, Cochrane-Orcutt, Prais-Winsten, feasible WLS
 transforms     Box-Cox with profile likelihood, truncated power, B-spline and natural spline bases
 selection      AIC/BIC/Cp, best subset, stepwise, k-fold and leave-one-out CV, bias-variance by simulation
 regularized    ridge with GCV, lasso and elastic net by coordinate descent, paths, CV over the penalty
-robust         Huber and Tukey M-estimation, quantile regression, Theil-Sen
+robust         Huber and Tukey M-estimation, quantile regression, LAD, Theil-Sen
 resampling     pairs/residual/wild bootstrap, percentile/basic/BCa intervals, permutation tests
 glm            logistic (logit/probit), Poisson, negative binomial, gamma; deviance, LR/Wald, ROC, Hosmer-Lemeshow
 nonlinear      Levenberg-Marquardt, delta-method bands, profile-likelihood intervals, Nelder-Mead
@@ -16,7 +16,10 @@ nonparametric  kernel and local polynomial smoothing, LOESS, smoothing splines w
 multivariate   PCA, PCR, PLS (NIPALS) with CV, conjugate Bayesian regression
 models         Anscombe, NIST Norris and Longley (certified), Hald; scenario generators
 datasets       the course data files (concrete, energy, spectra, enzyme, defects, batches)
+plotting       publication figure style and Josey et al. (2024) palette (lazy-loaded; requires matplotlib)
 """
+
+from __future__ import annotations
 
 from . import (
     datasets,
@@ -37,7 +40,21 @@ from . import (
     transforms,
 )
 
-__version__ = "0.1.0"
+__version__ = "1.0.0"
+
+_PLOTTING_EXPORTS = {
+    "COLORS",
+    "JOSEY_CMAP",
+    "JOSEY_COLORS",
+    "JOSEY_RGB",
+    "LINE_CYCLE",
+    "figure",
+    "palette",
+    "panel_label",
+    "slope_triangle",
+    "use_style",
+}
+
 __all__ = [
     "__version__",
     "datasets",
@@ -50,6 +67,7 @@ __all__ = [
     "multivariate",
     "nonlinear",
     "nonparametric",
+    "plotting",
     "regularized",
     "resampling",
     "robust",
@@ -57,3 +75,16 @@ __all__ = [
     "special",
     "transforms",
 ]
+
+
+def __getattr__(name: str):
+    if name == "plotting":
+        import importlib
+
+        return importlib.import_module(".plotting", __name__)
+    if name in _PLOTTING_EXPORTS:
+        import importlib
+
+        mod = importlib.import_module(".plotting", __name__)
+        return getattr(mod, name)
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")

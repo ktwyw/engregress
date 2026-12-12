@@ -1,32 +1,37 @@
 cff-version: 1.2.0
-message: "If you use engregress in your work, please cite it as below."
-title: "engregress: regression analysis from scratch, in Python"
+message: "If you use engregress or this textbook in your teaching or research, please cite it using the metadata below."
+title: "Regression Analysis from Scratch in Python — Learning by Computing"
 type: software
 authors:
   - family-names: Wang
     given-names: Yanwei
+    affiliation: "School of Engineering, Nazarbayev University, Astana, Kazakhstan"
     email: wangyanwei@gmail.com
     orcid: "https://orcid.org/0000-0002-8488-9833"
-    website: "https://github.com/ktwyw"
-version: 0.1.0
-date-released: "2026-10-03"
+    website: "https://research.nu.edu.kz/en/persons/yanwei-wang/"
+version: 1.0.0
+date-released: "2026-12-12"
 license: MIT
 repository-code: "https://github.com/ktwyw/engregress"
+url: "https://ktwyw.github.io/engregress/"
 keywords:
-  - regression
+  - regression analysis
   - linear models
   - diagnostics
+  - weighted least squares
   - generalized linear models
-  - mixed models
-  - robust regression
-  - lasso
+  - mixed-effects models
+  - robust and quantile regression
+  - lasso and elastic net
   - splines
   - partial least squares
-  - engineering education
+  - open educational resources
 abstract: >-
-  A from-scratch, validated NumPy implementation of regression analysis: the linear model with its
-  inference and diagnostics, heteroscedasticity- and autocorrelation-robust methods, transformations and
-  splines, model selection and cross-validation, ridge, lasso and elastic net, robust and quantile
-  regression, the bootstrap, generalised linear models, nonlinear least squares, mixed models,
-  nonparametric regression and chemometrics (PCR/PLS), with course data and a 20-notebook course with
-  worked solutions.
+  A pure-NumPy implementation and 40-notebook open computational textbook on regression analysis:
+  QR linear least squares, ANOVA and general linear hypotheses, influence diagnostics and specification tests,
+  heteroscedasticity- and autocorrelation-robust inference with WLS/GLS and gap-aware AR(1) models, Box-Cox and
+  regression spline bases, model selection and cross-validation, ridge, lasso and elastic net, Huber/Tukey and
+  Hunter-Lange continuation MM quantile regression, bootstrap and permutation inference, binomial, Poisson,
+  negative binomial and gamma GLMs, Levenberg-Marquardt nonlinear regression with profile-likelihood intervals,
+  REML linear mixed models, kernel/LOESS/smoothing-spline and additive regression, and PCA/PCR/PLS and conjugate
+  Bayesian regression, stratified-validated across 209 automated checks.

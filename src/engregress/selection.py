@@ -26,18 +26,34 @@ def criteria(r: dict, sigma2_full: float | None = None) -> dict:
     return out
 
 
+def _full_sigma2(X: np.ndarray, y: np.ndarray) -> float:
+    try:
+        return lm.fit(X, y)["sigma2"]
+    except np.linalg.LinAlgError:
+        coef, _, rank, _ = np.linalg.lstsq(X, y, rcond=None)
+        df = len(y) - int(rank)
+        if df <= 0:
+            return math.nan
+        return float(np.sum((y - X @ coef) ** 2) / df)
+
+
 def best_subset(X, y, criterion: str = "bic", max_size: int | None = None, keep=(0,)) -> dict:
     """Exhaustive search over subsets of the non-kept columns (keep the intercept), scored by AIC, BIC, Cp
     or adjusted R2. Feasible up to about 15 candidate columns."""
+    if criterion not in ("aic", "bic", "cp", "adj_r2"):
+        raise ValueError(f"Unknown criterion {criterion!r}; expected 'aic', 'bic', 'cp', or 'adj_r2'")
     X, y = np.asarray(X, float), np.asarray(y, float)
     cand = [j for j in range(X.shape[1]) if j not in keep]
-    full = lm.fit(X, y)
+    s2_full = _full_sigma2(X, y)
     rows = []
     for k in range(0, (len(cand) if max_size is None else max_size) + 1):
         for sub in itertools.combinations(cand, k):
             cols = list(keep) + list(sub)
-            r = lm.fit(X[:, cols], y)
-            c = criteria(r, full["sigma2"])
+            try:
+                r = lm.fit(X[:, cols], y)
+            except np.linalg.LinAlgError:
+                continue
+            c = criteria(r, s2_full)
             rows.append({"columns": cols, "size": k, **c})
     key = {
         "aic": lambda d: d["aic"],
@@ -49,18 +65,34 @@ def best_subset(X, y, criterion: str = "bic", max_size: int | None = None, keep=
     by_size = [
         min([d for d in rows if d["size"] == k], key=lambda d: d["rss"])
         for k in range(max(d["size"] for d in rows) + 1)
+        if any(d["size"] == k for d in rows)
     ]
     return {"best": best, "all": rows, "best_by_size": by_size}
 
 
 def stepwise(X, y, criterion: str = "aic", direction: str = "both", keep=(0,), max_steps: int = 100) -> dict:
-    """Greedy stepwise selection by AIC or BIC: forward, backward, or both (add or drop whichever improves most)."""
+    """Greedy stepwise selection by AIC, BIC, Cp, or adjusted R2: forward, backward, or both."""
+    if criterion not in ("aic", "bic", "cp", "adj_r2"):
+        raise ValueError(f"Unknown criterion {criterion!r}; expected 'aic', 'bic', 'cp', or 'adj_r2'")
+    if direction not in ("forward", "backward", "both"):
+        raise ValueError(f"Unknown direction {direction!r}; expected 'forward', 'backward', or 'both'")
     X, y = np.asarray(X, float), np.asarray(y, float)
     cand = [j for j in range(X.shape[1]) if j not in keep]
+    s2_full = _full_sigma2(X, y) if criterion == "cp" else None
     cur = list(keep) if direction != "backward" else list(keep) + cand
-    score = lambda cols: lm.fit(X[:, cols], y)[criterion]  # noqa: E731
-    best = score(cur)
-    path = [(list(cur), best)]
+
+    def eval_obj(cols: list[int]) -> tuple[float, float]:
+        try:
+            r = lm.fit(X[:, cols], y)
+        except np.linalg.LinAlgError:
+            return math.inf, math.nan
+        c = criteria(r, s2_full)
+        raw_val = float(c[criterion])
+        obj_val = -raw_val if criterion == "adj_r2" else raw_val
+        return obj_val, raw_val
+
+    best_obj, best_raw = eval_obj(cur)
+    path = [(list(cur), best_raw)]
     for _ in range(max_steps):
         moves = []
         if direction in ("forward", "both"):
@@ -70,26 +102,34 @@ def stepwise(X, y, criterion: str = "aic", direction: str = "both", keep=(0,), m
         scored = []
         for kind, j in moves:
             cols = cur + [j] if kind == "add" else [c for c in cur if c != j]
-            scored.append((score(cols), kind, j, cols))
+            obj_val, raw_val = eval_obj(cols)
+            if math.isfinite(obj_val):
+                scored.append((obj_val, raw_val, kind, j, cols))
         if not scored:
             break
-        s, kind, j, cols = min(scored, key=lambda t: t[0])
-        if s < best - 1e-10:
-            cur, best = cols, s
-            path.append((list(cur), best))
+        obj_val, raw_val, kind, j, cols = min(scored, key=lambda t: t[0])
+        if obj_val < best_obj - 1e-10:
+            cur, best_obj, best_raw = cols, obj_val, raw_val
+            path.append((list(cur), best_raw))
         else:
             break
-    return {"columns": sorted(cur), criterion: best, "path": path}
+    return {"columns": sorted(cur), criterion: best_raw, "path": path}
 
 
 def kfold_indices(n: int, k: int, rng) -> list[np.ndarray]:
     """Random partition of 0..n-1 into k folds."""
+    if k < 2 or k > n:
+        raise ValueError("Require 2 <= k <= n")
     perm = rng.permutation(n)
     return [perm[i::k] for i in range(k)]
 
 
 def cross_validate(X, y, k: int = 10, rng=None, fit_fn=None, predict_fn=None, folds=None) -> dict:
-    """k-fold CV mean squared prediction error (default: OLS). fit_fn(X, y) -> model; predict_fn(model, X) -> yhat."""
+    """k-fold CV mean squared prediction error (default: OLS).
+
+    ``se`` is the standard error of ``fold_mse`` (in squared response units, matching ``one_se_rule`` on
+    ``cv_mse``); ``se_rmse`` is the companion standard error of the fold RMSEs (in response units).
+    """
     X, y = np.asarray(X, float), np.asarray(y, float)
     n = len(y)
     folds = kfold_indices(n, k, rng if rng is not None else np.random.default_rng(0)) if folds is None else folds
@@ -102,11 +142,14 @@ def cross_validate(X, y, k: int = 10, rng=None, fit_fn=None, predict_fn=None, fo
         m = fit_fn(X[train], y[train])
         errs[test] = y[test] - predict_fn(m, X[test])
         fold_mse.append(float(np.mean(errs[test] ** 2)))
+    fm = np.array(fold_mse)
+    fold_rmse = np.sqrt(fm)
     return {
         "mse": float(np.mean(errs**2)),
         "rmse": float(math.sqrt(np.mean(errs**2))),
-        "fold_mse": np.array(fold_mse),
-        "se": float(np.std(fold_mse, ddof=1) / math.sqrt(len(folds))),
+        "fold_mse": fm,
+        "se": float(np.std(fm, ddof=1) / math.sqrt(len(folds))),
+        "se_rmse": float(np.std(fold_rmse, ddof=1) / math.sqrt(len(folds))),
         "errors": errs,
     }
 
@@ -114,7 +157,10 @@ def cross_validate(X, y, k: int = 10, rng=None, fit_fn=None, predict_fn=None, fo
 def loocv(X, y) -> dict:
     """Leave-one-out CV for OLS without refitting, from the PRESS residuals e/(1-h)."""
     r = lm.fit(X, y)
-    e = r["resid"] / (1 - r["hat"])
+    omh = 1.0 - r["hat"]
+    if np.any(omh <= 1e-15):
+        return {"mse": math.inf, "rmse": math.inf, "errors": np.where(omh > 1e-15, r["resid"] / omh, np.nan)}
+    e = r["resid"] / omh
     return {"mse": float(np.mean(e**2)), "rmse": float(math.sqrt(np.mean(e**2))), "errors": e}
 
 
@@ -125,7 +171,7 @@ def train_test_split(n: int, test_fraction: float, rng) -> tuple[np.ndarray, np.
 
 
 def one_se_rule(sizes, cv_mse, cv_se) -> int:
-    """Smallest model whose CV error is within one standard error of the minimum."""
+    """Smallest model whose CV MSE is within one standard error (``cv['se']``) of the minimum CV MSE."""
     sizes, cv_mse, cv_se = np.asarray(sizes), np.asarray(cv_mse), np.asarray(cv_se)
     i = int(np.argmin(cv_mse))
     ok = cv_mse <= cv_mse[i] + cv_se[i]

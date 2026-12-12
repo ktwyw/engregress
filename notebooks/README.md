@@ -1,39 +1,30 @@
-# Course notebooks
+# Chapter Notebooks
 
-Twenty executed notebooks on regression analysis, built on one working method: fit the model, then look at
-it - residuals, leverage, influence and specification tests - and let what you see choose the transformation,
-the variance model, the terms and the estimator. Every notebook states its learning objectives, prerequisites
-and study time, rebuilds a key algorithm in plain Python ("Inside the algorithm", checked against the
-library), and ends with exercises including an "Implement it yourself" task. Worked solutions are in
-[`../solutions`](../solutions).
+Twenty executed Jupyter notebooks developing regression analysis from first principles. Every chapter follows the six-part *Learning by Computing* blueprint, verifies a minimal pure-NumPy implementation before calling `engregress`, embeds 200-dpi publication visuals, and links to its paired worked-solution notebook in [`../solutions/`](../solutions/README.md).
 
-| # | Notebook | Time |
-|---|---|---|
-| 00 | Least squares from first principles | 60 min |
-| 01 | Simple regression and inference | 75 min |
-| 02 | Multiple regression: interpretation, categories, interactions | 90 min |
-| 03 | ANOVA, nested models and general linear hypotheses | 60 min |
-| 04 | Diagnostics: residuals, leverage and influence | 75 min |
-| 05 | Heteroscedasticity: tests, WLS and robust standard errors | 75 min |
-| 06 | Correlated errors: time-series regression | 75 min |
-| 07 | Multicollinearity | 60 min |
-| 08 | Transformations, polynomials and splines | 75 min |
-| 09 | Model selection and cross-validation | 90 min |
-| 10 | Ridge, lasso and elastic net | 90 min |
-| 11 | Robust and quantile regression | 75 min |
-| 12 | Bootstrap and resampling inference | 75 min |
-| 13 | Logistic regression | 75 min |
-| 14 | Count regression: Poisson and negative binomial | 60 min |
-| 15 | Nonlinear regression | 75 min |
-| 16 | Mixed models | 75 min |
-| 17 | Nonparametric regression | 75 min |
-| 18 | Chemometrics: PCR and PLS | 75 min |
-| 19 | Project: predicting concrete strength | 4 h |
+Each notebook opens directly in Google Colab (the setup cell automatically installs `engregress[notebooks]` from GitHub when run outside a local checkout).
 
-**Suggested order:** the linear model and its inference (00-03), what can go wrong and how to see it (04-07),
-flexibility and selection (08-10), robustness and resampling (11-12), beyond least squares (13-16), smoothing
-and latent variables (17-18), and the project (19), which uses most of them on one dataset.
+| Ch | Notebook | Colab | Worked Solutions |
+|:-:|---|:-:|:-:|
+| 00 | [Least Squares from First Principles](00_least_squares_from_first_principles.ipynb) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ktwyw/engregress/blob/main/notebooks/00_least_squares_from_first_principles.ipynb) | [Solutions 00](../solutions/00_solutions.ipynb) |
+| 01 | [Simple Regression and Inference](01_simple_regression_and_inference.ipynb) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ktwyw/engregress/blob/main/notebooks/01_simple_regression_and_inference.ipynb) | [Solutions 01](../solutions/01_solutions.ipynb) |
+| 02 | [Multiple Regression](02_multiple_regression.ipynb) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ktwyw/engregress/blob/main/notebooks/02_multiple_regression.ipynb) | [Solutions 02](../solutions/02_solutions.ipynb) |
+| 03 | [ANOVA and Hypothesis Tests](03_anova_and_hypothesis_tests.ipynb) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ktwyw/engregress/blob/main/notebooks/03_anova_and_hypothesis_tests.ipynb) | [Solutions 03](../solutions/03_solutions.ipynb) |
+| 04 | [Diagnostics: Residuals, Leverage, and Influence](04_diagnostics_residuals_leverage_influence.ipynb) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ktwyw/engregress/blob/main/notebooks/04_diagnostics_residuals_leverage_influence.ipynb) | [Solutions 04](../solutions/04_solutions.ipynb) |
+| 05 | [Heteroscedasticity, WLS, and Robust Errors](05_heteroscedasticity_wls_and_robust_errors.ipynb) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ktwyw/engregress/blob/main/notebooks/05_heteroscedasticity_wls_and_robust_errors.ipynb) | [Solutions 05](../solutions/05_solutions.ipynb) |
+| 06 | [Correlated Errors and Time-Series Regression](06_correlated_errors_and_time_series_regression.ipynb) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ktwyw/engregress/blob/main/notebooks/06_correlated_errors_and_time_series_regression.ipynb) | [Solutions 06](../solutions/06_solutions.ipynb) |
+| 07 | [Multicollinearity](07_multicollinearity.ipynb) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ktwyw/engregress/blob/main/notebooks/07_multicollinearity.ipynb) | [Solutions 07](../solutions/07_solutions.ipynb) |
+| 08 | [Transformations, Polynomials, and Splines](08_transformations_polynomials_and_splines.ipynb) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ktwyw/engregress/blob/main/notebooks/08_transformations_polynomials_and_splines.ipynb) | [Solutions 08](../solutions/08_solutions.ipynb) |
+| 09 | [Model Selection and Cross-Validation](09_model_selection_and_cross_validation.ipynb) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ktwyw/engregress/blob/main/notebooks/09_model_selection_and_cross_validation.ipynb) | [Solutions 09](../solutions/09_solutions.ipynb) |
+| 10 | [Ridge, Lasso, and Elastic Net](10_ridge_lasso_and_elastic_net.ipynb) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ktwyw/engregress/blob/main/notebooks/10_ridge_lasso_and_elastic_net.ipynb) | [Solutions 10](../solutions/10_solutions.ipynb) |
+| 11 | [Robust and Quantile Regression](11_robust_and_quantile_regression.ipynb) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ktwyw/engregress/blob/main/notebooks/11_robust_and_quantile_regression.ipynb) | [Solutions 11](../solutions/11_solutions.ipynb) |
+| 12 | [Bootstrap and Resampling Inference](12_bootstrap_and_resampling_inference.ipynb) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ktwyw/engregress/blob/main/notebooks/12_bootstrap_and_resampling_inference.ipynb) | [Solutions 12](../solutions/12_solutions.ipynb) |
+| 13 | [Logistic Regression](13_logistic_regression.ipynb) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ktwyw/engregress/blob/main/notebooks/13_logistic_regression.ipynb) | [Solutions 13](../solutions/13_solutions.ipynb) |
+| 14 | [Count Regression: Poisson and Negative Binomial](14_count_regression_poisson_and_negative_binomial.ipynb) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ktwyw/engregress/blob/main/notebooks/14_count_regression_poisson_and_negative_binomial.ipynb) | [Solutions 14](../solutions/14_solutions.ipynb) |
+| 15 | [Nonlinear Regression](15_nonlinear_regression.ipynb) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ktwyw/engregress/blob/main/notebooks/15_nonlinear_regression.ipynb) | [Solutions 15](../solutions/15_solutions.ipynb) |
+| 16 | [Mixed Models](16_mixed_models.ipynb) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ktwyw/engregress/blob/main/notebooks/16_mixed_models.ipynb) | [Solutions 16](../solutions/16_solutions.ipynb) |
+| 17 | [Nonparametric Regression](17_nonparametric_regression.ipynb) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ktwyw/engregress/blob/main/notebooks/17_nonparametric_regression.ipynb) | [Solutions 17](../solutions/17_solutions.ipynb) |
+| 18 | [Chemometrics: PCR, PLS, and Bayesian Shrinkage](18_chemometrics_pcr_and_pls.ipynb) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ktwyw/engregress/blob/main/notebooks/18_chemometrics_pcr_and_pls.ipynb) | [Solutions 18](../solutions/18_solutions.ipynb) |
+| 19 | [Capstone Project: Concrete Compressive Strength](19_project_concrete_strength.ipynb) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ktwyw/engregress/blob/main/notebooks/19_project_concrete_strength.ipynb) | [Solutions 19](../solutions/19_solutions.ipynb) |
 
-The notebooks are generated from `build_notebooks.py` (`python notebooks/build_notebooks.py` rebuilds and
-executes them; pass notebook numbers to rebuild only some). They open in Google Colab, where the first cell
-installs `engregress` from GitHub.
+Canonical percent-format sources live in `../lessons/`; run `python tools/build_notebooks.py` and `python tools/check_notebooks.py --execute` to rebuild and re-execute.

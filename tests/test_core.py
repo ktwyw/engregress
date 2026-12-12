@@ -28,7 +28,8 @@ def R(seed):
 
 
 def test_special():
-    assert sf.f_cdf(-1.0, 2, 3) == 0.0 and sf.f_sf(0.0, 2, 3) == 1.0
+    assert sf.f_cdf(-1.0, 2, 3) == 0.0
+    assert sf.f_sf(0.0, 2, 3) == 1.0
     assert sf.f_ppf(0.5, 4, 4) == pytest.approx(1.0, abs=1e-9)
     assert math.isinf(sf.f_ppf(1.0, 2, 2))
     assert sf.t_sf(0.0, 5) == pytest.approx(0.5)
@@ -37,7 +38,8 @@ def test_special():
 def test_design_helpers():
     assert lm.add_constant([1.0, 2.0, 3.0]).shape == (3, 2)
     D, lv = lm.dummies(["b", "a", "c", "a"], drop_first=False)
-    assert D.shape == (4, 3) and lv == ["a", "b", "c"]
+    assert D.shape == (4, 3)
+    assert lv == ["a", "b", "c"]
     D2, _ = lm.dummies(["b", "a"], levels=["b", "a"])
     assert D2[:, 0].tolist() == [0.0, 1.0]
     assert lm.interaction([1, 2], [3, 4]).ravel().tolist() == [3.0, 8.0]
@@ -50,7 +52,8 @@ def test_fit_edges():
     with pytest.raises(np.linalg.LinAlgError):
         lm.fit(np.ones((5, 2)), np.arange(5.0))
     r = lm.fit(np.arange(1, 6.0)[:, None], 2 * np.arange(1, 6.0))
-    assert r["df_model"] == 1 and r["coef"][0] == pytest.approx(2.0)
+    assert r["df_model"] == 1
+    assert r["coef"][0] == pytest.approx(2.0)
     r2 = lm.fit(lm.design(np.arange(4.0)), np.array([1.0, 2.0, 3.0, 4.5]))
     assert "coef" in lm.summary(r2)
     assert lm.anova_table(lm.anova(r2["X"], r2["y"])).count("\n") == 2
@@ -97,7 +100,8 @@ def test_selection_edges():
     assert selection.stepwise(X, y, "bic", "backward")["columns"][0] == 0
     assert selection.best_subset(X, y, "adj_r2", max_size=1)["best"]["size"] <= 1
     tr, te = selection.train_test_split(10, 0.3, g)
-    assert len(te) == 3 and len(set(tr) | set(te)) == 10
+    assert len(te) == 3
+    assert len(set(tr) | set(te)) == 10
     assert selection.one_se_rule([1, 2], [1.0, 0.5], [0.0, 0.6]) == 1
     assert "cp" not in selection.criteria(lm.fit(X, y))
 
@@ -108,13 +112,15 @@ def test_regularized_edges():
     y = X[:, 0] + g.normal(size=40)
     r = regularized.elastic_net(X, y, 10.0)
     assert r["n_nonzero"] == 0
-    assert regularized.ridge(X, y, 0.0, standardize=False)["df"] == pytest.approx(3.0)
+    # Effective df includes 1 unpenalised intercept + 3 unshrunk slopes at lam = 0
+    assert regularized.ridge(X, y, 0.0, standardize=False)["df"] == pytest.approx(4.0)
     p = regularized.path(X, y, n_lams=5)
     assert p["coefs"].shape == (5, 4)
 
 
 def test_robust_edges():
-    assert robust.huber_weights([0.0, 2.0])[0] == 1.0 and robust.tukey_weights([10.0])[0] == 0.0
+    assert robust.huber_weights([0.0, 2.0])[0] == 1.0
+    assert robust.tukey_weights([10.0])[0] == 0.0
     assert robust.mad_scale([1.0, 1.0, 1.0]) == 0.0
     x = np.arange(6.0)
     r = robust.lad(lm.design(x), 2 * x)
@@ -145,7 +151,8 @@ def test_glm_edges():
     assert 0 < r["pseudo_r2"] < 1
     assert glm.predict(r, X[:2], response=False)["mean"].shape == (2,)
     fam = glm.Family("gaussian")
-    assert fam.linkinv(np.array([1.0]))[0] == 1.0 and fam.dmu_deta(np.array([1.0]))[0] == 1.0
+    assert fam.linkinv(np.array([1.0]))[0] == 1.0
+    assert fam.dmu_deta(np.array([1.0]))[0] == 1.0
     assert glm.Family("binomial", "probit").linkfun(np.array([0.5]))[0] == pytest.approx(0.0)
     assert glm._average_rank(np.array([3.0, 1.0, 3.0])).tolist() == [2.5, 1.0, 2.5]
     with pytest.raises(KeyError):
@@ -179,14 +186,13 @@ def test_mixed_predict():
 def test_nonparametric_edges():
     x = np.linspace(0, 1, 30)
     y = x**2
-    assert (
-        nonparametric.epanechnikov_kernel(np.array([2.0]))[0] == 0.0
-        and nonparametric.tricube(np.array([0.0]))[0] == 1.0
-    )
+    assert nonparametric.epanechnikov_kernel(np.array([2.0]))[0] == 0.0
+    assert nonparametric.tricube(np.array([0.0]))[0] == 1.0
     k = nonparametric.kernel_smoother(x, y, bandwidth=1e-9, degree=0)
     assert k["fitted"].shape == (30,)
-    s = nonparametric.smoothing_spline(np.r_[x, x[10]], np.r_[y, 0.3], lam=1e-3)  # a tied x is averaged
-    assert len(s["x"]) == 30 and len(s["fitted"]) == 31
+    s = nonparametric.smoothing_spline(np.r_[x, x[10]], np.r_[y, 0.3], lam=1e-3)
+    assert len(s["x"]) == 30
+    assert len(s["fitted"]) == 31
     assert nonparametric.knn(x, y, [0.0], 1)[0] == 0.0
 
 
@@ -202,7 +208,8 @@ def test_multivariate_edges():
 
 
 def test_models_and_datasets():
-    assert len(models.anscombe()["y4"]) == 11 and models.hald()["X"].shape == (13, 4)
+    assert len(models.anscombe()["y4"]) == 11
+    assert models.hald()["X"].shape == (13, 4)
     assert models.contaminated(10, R(10), leverage=True)["x"][0] == 25.0
     assert callable(models.nonlinear_truth(5, R(11))["f"])
     assert datasets.available() == sorted(datasets.INFO)
